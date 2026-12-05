@@ -1,0 +1,18 @@
+services: 
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: temich  
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_DB: meeting_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    
+
+volumes:
+  postgres_data:
+
+

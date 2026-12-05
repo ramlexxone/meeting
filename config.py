@@ -1,0 +1,5 @@
+host = "127.0.0.1"
+user = "temich"
+password = "1234"
+db_name = "meeting_db"
+port = "5435"
