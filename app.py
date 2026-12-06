@@ -60,19 +60,25 @@ def about():
 def index():
     try:
         connection = psycopg2.connect(
-            host=host,
-            user=user,
-            password=password,
-            database=db_name,
-            port=port
+            host=host, user=user, password=password, database=db_name, port=port
         )
     except Exception as _ex:
-        print("[INFO] Ошибка при работе с БД", _ex)
         return "Ошибка подключения БД"
 
+    # Получаем комнаты
     with connection.cursor() as cursor:
-        cursor.execute("SELECT * FROM rooms;")
-        rows = cursor.fetchall()
+        cursor.execute("SELECT * FROM rooms ORDER BY id;")
+        rooms = cursor.fetchall()
+
+    # Получаем брони
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT bookings.id, rooms.name, bookings.user_name, bookings.start_time 
+            FROM bookings 
+            JOIN rooms ON bookings.room_id = rooms.id 
+            ORDER BY bookings.start_time;
+        """)
+        bookings = cursor.fetchall()
     
     connection.close()
 
@@ -87,6 +93,7 @@ def index():
             body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
             .container { background-color: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
             h1 { text-align: center; color: #2c3e50; }
+            h2 { color: #2c3e50; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
             th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
             th { background-color: #3498db; color: #fff; }
@@ -97,23 +104,13 @@ def index():
             <h1>Доступные переговорные комнаты</h1>
             <table>
                 <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Название</th>
-                        <th>Вместимость</th>
-                    </tr>
+                    <tr><th>ID</th><th>Название</th><th>Вместимость</th></tr>
                 </thead>
                 <tbody>
     """
 
-    for row in rows:
-        html += f"""
-                <tr>
-                    <td>{row[0]}</td>
-                    <td>{row[1]}</td>
-                    <td>{row[2]}</td>
-                </tr>
-        """
+    for row in rooms:
+        html += f"<tr><td>{row[0]}</td><td>{row[1]}</td><td>{row[2]}</td></tr>"
 
     html += """
                 </tbody>
@@ -134,6 +131,20 @@ def index():
                 <button type="submit" style="padding: 10px; background-color: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer;">Забронировать</button>
             </form>
 
+            <h2 style="text-align: center; margin-top: 40px;">Текущие бронирования</h2>
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr><th>ID</th><th>Комната</th><th>Кто забронировал</th><th>Время</th></tr>
+                </thead>
+                <tbody>
+    """
+
+    for b in bookings:
+        html += f"<tr><td>{b[0]}</td><td>{b[1]}</td><td>{b[2]}</td><td>{b[3]}</td></tr>"
+
+    html += """
+                </tbody>
+            </table>
         </div>
     </body>
     </html>
