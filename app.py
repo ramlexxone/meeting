@@ -63,7 +63,7 @@ def index():
         connection = psycopg2.connect(
             host=host, user=user, password=password, database=db_name, port=port
         )
-    except psycopg.Error as _ex:
+    except psycopg2.Error as _ex:
         return "Ошибка подключения БД"
 
     # Получаем комнаты
