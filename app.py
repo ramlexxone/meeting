@@ -1,6 +1,7 @@
-from flask import Flask, request, redirect 
-from config import host, user, password, db_name, port
 import psycopg2
+from flask import Flask, redirect, request
+
+from config import db_name, host, password, port, user
 
 app = Flask(__name__)
 
@@ -19,7 +20,7 @@ try:
         cursor.execute("SELECT version();")
         print(f"Server version: {cursor.fetchone()}")
         
-except Exception as _ex:
+except psycopg2.Error as _ex:
     print("[INFO] Ошибка при работе с БД", _ex)
     
 finally:
@@ -62,7 +63,7 @@ def index():
         connection = psycopg2.connect(
             host=host, user=user, password=password, database=db_name, port=port
         )
-    except Exception as _ex:
+    except psycopg2.Error as _ex:
         return "Ошибка подключения БД"
 
     # Получаем комнаты
